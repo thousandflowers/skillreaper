@@ -299,6 +299,16 @@ func (o *olderUses) add(cat scan.Category, key string, ts time.Time) {
 	}
 }
 
+// merge folds another file's uses from before the window in.
+func (o *olderUses) merge(src olderUses) {
+	for cat, uses := range src.Uses {
+		for key, n := range uses {
+			o.add(cat, key, src.Last[cat][key])
+			o.Uses[cat][key] += n - 1 // add counted one
+		}
+	}
+}
+
 // OlderUses returns the uses this Stats saw before its window, by category and
 // name, and when they last happened.
 func (s *Stats) OlderUses() (map[scan.Category]map[string]int, map[scan.Category]map[string]time.Time) {
@@ -518,12 +528,10 @@ func TranscriptID(path string, size, modUnix int64) string {
 // ParseObserving is Parse with a per-transcript callback, so a caller keeping a
 // durable record can attribute what fired to the transcript it fired in.
 //
-// needs is asked first, before any work: a transcript already recorded is
-// parsed straight into the aggregate, skipping the per-file allocation
-// entirely. The aggregate needs every in-window file either way, so that
-// allocation is pure overhead once the record holds the file — which, after
-// the first run, is nearly all of them. Measured on a 356 MB corpus, doing it
-// unconditionally cost 17%.
+// needs is asked first, before any work, so a transcript already recorded is
+// counted in the aggregate and not observed again. Files are parsed side by
+// side, but both callbacks run on the caller's goroutine, observe in the order
+// of the walk.
 //
 // Both callbacks may be nil, which is the plain Parse path.
 func ParseObserving(projectsDir string, cutoff time.Time, windowDays int, needs func(id string) bool, observe func(id string, one *Stats)) (*Stats, error) {
@@ -632,7 +640,8 @@ func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, c
 		}
 		return projectFor(root.dir, path)
 	}
-	return filepath.WalkDir(root.dir, func(path string, d fs.DirEntry, err error) error {
+	var jobs []*parseJob
+	walkErr := filepath.WalkDir(root.dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			// No such folder is the state of a machine with no sessions yet, and
 			// no evidence was lost.
@@ -660,44 +669,47 @@ func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, c
 		// evidence actually reaches.
 		st.observeTranscript(info.ModTime())
 		id := TranscriptID(path, info.Size(), info.ModTime().Unix())
-		if info.ModTime().Before(cutoff) {
+		job := &parseJob{path: path, project: projectOf(path), id: id, past: info.ModTime().Before(cutoff)}
+		if job.past {
 			st.SkippedByCutoff++
 			// Nothing in it counts for the window, but it is history, and the
 			// retention sweep will delete it. Read once, for the durable record, so
 			// a skill last used 40 days ago does not read as never used.
-			if observe != nil && needs != nil && needs(id) {
-				one := NewStats(windowDays)
-				one.windowStart = cutoff
-				parseOne(path, projectOf(path), one)
-				observe(id, one)
+			if observe == nil || needs == nil || !needs(id) {
+				return nil
 			}
-			return nil
+			job.observed = true
+		} else {
+			st.FilesScanned++
+			job.observed = observe != nil && (needs == nil || needs(id))
 		}
-		st.FilesScanned++
-		note := func(session string) {
-			if session != "" {
-				sessions[session] = true
-			}
-		}
-		if observe == nil || (needs != nil && !needs(id)) {
-			note(parseOne(path, projectOf(path), st))
-			return nil
-		}
-		// Parse into a per-file Stats so the observer sees this transcript
-		// alone, then fold it in. The aggregate is identical either way.
-		one := NewStats(windowDays)
-		one.windowStart = cutoff
-		note(parseOne(path, projectOf(path), one))
-		observe(id, one)
-		MergeInto(st, one)
+		jobs = append(jobs, job)
 		return nil
 	})
+	parseInOrder(jobs, func(job *parseJob) {
+		job.stats = NewStats(windowDays)
+		job.stats.windowStart = cutoff
+		job.session = parseOne(job.path, job.project, job.stats)
+	}, func(job *parseJob) {
+		if job.observed {
+			observe(job.id, job.stats)
+		}
+		if job.past {
+			return
+		}
+		if job.session != "" {
+			sessions[job.session] = true
+		}
+		MergeInto(st, job.stats)
+	})
+	return walkErr
 }
 
 // MergeInto folds src into dst. Counts add, timestamps take the later, and
 // incomplete evidence is sticky: a partial read anywhere means the whole
 // result is partial.
 func MergeInto(dst, src *Stats) {
+	dst.older.merge(src.older)
 	for model, n := range src.ModelUse {
 		if dst.ModelUse == nil {
 			dst.ModelUse = map[string]int{}
@@ -717,7 +729,9 @@ func MergeInto(dst, src *Stats) {
 		if dst.ProjectPaths == nil {
 			dst.ProjectPaths = map[string]string{}
 		}
-		dst.ProjectPaths[project] = path
+		if dst.ProjectPaths[project] == "" { // the first seen, as within one file
+			dst.ProjectPaths[project] = path
+		}
 	}
 	for dir := range src.ProjectDirs {
 		if dst.ProjectDirs == nil {

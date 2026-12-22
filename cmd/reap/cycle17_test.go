@@ -61,7 +61,7 @@ func TestWhatIsAtWorkWithNoUseOnRecordIsNotReaped(t *testing.T) {
 func TestAServerEndingInAnUnderscoreMakesNoGhostRow(t *testing.T) {
 	home := deleteHome(t)
 	mustWriteFile(t, filepath.Join(home, ".claude.json"), `{"mcpServers":{"under.":{"command":"x"}}}`)
-	call := `{"type":"assistant","sessionId":"u","timestamp":"`+recently()+`","message":{"content":[{"type":"tool_use","id":"t1","name":"mcp__under___tool","input":{}}]}}`
+	call := `{"type":"assistant","sessionId":"u","timestamp":"` + recently() + `","message":{"content":[{"type":"tool_use","id":"t1","name":"mcp__under___tool","input":{}}]}}`
 
 	verdict, _ := verdictsAfter(t, home, call)
 

@@ -1180,8 +1180,8 @@ func TestDedupeByPathKeepsServersSharingAConfigFile(t *testing.T) {
 	// Path, so a path-only key would collapse them all into one and silently
 	// erase most of the inventory.
 	items := []scan.Item{
-		{Category: scan.CatMCP, Platform: "claude-code", Path: "/c/.claude.json", Name: "serena"},
-		{Category: scan.CatMCP, Platform: "claude-code", Path: "/c/.claude.json", Name: "inaz"},
+		{Category: scan.CatMCP, Platform: "claude-code", Path: "/c/.claude.json", Name: "server-a"},
+		{Category: scan.CatMCP, Platform: "claude-code", Path: "/c/.claude.json", Name: "server-b"},
 		{Category: scan.CatProse, Platform: "claude-code", Path: "/c/CLAUDE.md", Name: "~/CLAUDE.md"},
 		{Category: scan.CatProse, Platform: "claude-code", Path: "/c/CLAUDE.md", Name: "~/CLAUDE.md"},
 	}

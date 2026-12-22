@@ -14,6 +14,7 @@ import (
 
 	"github.com/thousandflowers/skillreaper/internal/evidence"
 	"github.com/thousandflowers/skillreaper/internal/report"
+	"github.com/thousandflowers/skillreaper/internal/safepath"
 	"github.com/thousandflowers/skillreaper/internal/scan"
 	"github.com/thousandflowers/skillreaper/internal/usage"
 )
@@ -53,7 +54,10 @@ func stampFirstSeen(d *evidence.Digest, items []scan.Item, muted map[string]bool
 		if !known || !at.Equal(d.FirstSeen[key]) {
 			d.FirstSeen[key], changed = at, true
 		}
-		if at.After(it.InstalledAt) {
+		// A muted item's record date is for its grace days once unmuted, and
+		// a muted row is judged by nothing that reads it: it keeps the date
+		// it was installed, for whoever reads the row.
+		if at.After(it.InstalledAt) && !muted[it.Path] {
 			it.InstalledAt = at
 		}
 	}
@@ -95,10 +99,15 @@ func shortHistoryNote(r *report.Report) string {
 // a warning for each that reap may not enter, itself or a folder above it:
 // that one is not gone, and what its CLAUDE.md, agents and hooks name is not
 // known. In order, so that two runs read the same files the same way.
-func sessionProjects(st *usage.Stats) (dirs []string, closed []scan.Warning) {
+// A folder inside one of installRoots is where an agent unpacked a plugin:
+// its CLAUDE.md is the plugin author's, so it is not a project at all.
+func sessionProjects(st *usage.Stats, installRoots []string) (dirs []string, closed []scan.Warning) {
 	// By every folder as recorded: the form that can be printed names another
 	// folder when a character was rewritten.
 	for _, path := range slices.Sorted(maps.Keys(st.ProjectDirs)) {
+		if slices.ContainsFunc(installRoots, func(root string) bool { return safepath.WithinDir(root, path) }) {
+			continue
+		}
 		info, err := os.Stat(path)
 		if err == nil && !info.IsDir() {
 			continue

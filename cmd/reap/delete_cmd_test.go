@@ -6,10 +6,15 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/thousandflowers/skillreaper/internal/prune"
 	"github.com/thousandflowers/skillreaper/internal/scan"
 )
+
+// recently is yesterday, as a transcript writes it. A fixture dated by hand
+// leaves the 30-day window a month later, and its test fails on every machine.
+func recently() string { return time.Now().UTC().AddDate(0, 0, -1).Format(time.RFC3339) }
 
 // deleteHome builds a fake home: real items, a plugin, links and sessions.
 func deleteHome(t *testing.T) string {
@@ -42,7 +47,7 @@ func deleteHome(t *testing.T) string {
 	plugin := filepath.Join(home, ".claude/plugins/cache/m/p/1")
 	put(".claude/plugins/cache/m/p/1/skills/pl/SKILL.md", md("pl"))
 	put(".claude/plugins/installed_plugins.json", `{"version":2,"plugins":{"p@m":[{"installPath":"`+plugin+`","installedAt":"2026-01-01T00:00:00Z"}]}}`)
-	put(".claude/projects/p/s.jsonl", `{"type":"user","sessionId":"s","timestamp":"2026-11-04T10:00:00Z","message":{"content":"hi"}}`+"\n")
+	put(".claude/projects/p/s.jsonl", `{"type":"user","sessionId":"s","timestamp":"`+recently()+`","message":{"content":"hi"}}`+"\n")
 	skills := filepath.Join(home, ".claude/skills")
 	for link, target := range map[string]string{
 		"shared": filepath.Join(home, ".agents/skills/shared"),

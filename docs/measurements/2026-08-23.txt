@@ -7,6 +7,19 @@
 # CHANGELOG entry "The headline named a count it was not counting". Nothing in
 # this file is corrected: it is what that binary printed on that day, and the
 # numbers it carries are the ones the README and the portfolio quote.
+#
+# Two edits since, both 2026-11-19, both to names only:
+# - the home folder in the warnings is written as ~;
+# - the names of the author's own skills, MCP servers, plugins and
+#   marketplaces are replaced by stable pseudonyms (personal-skill-01,
+#   mcp-server-01, plugin-01, marketplace-01, connector-04): one name, one
+#   pseudonym, everywhere in the file. They named private projects and the
+#   tools of a work setup, which a public measurement does not need. ecc,
+#   caveman and skillreaper keep their names: they are public, and the
+#   figures turn on them. Every row, verdict, use and token count is as
+#   printed; column widths are kept.
+# The full JSON is no longer in the repository; its counts are in
+# 2026-08-23-summary.md.
 
 Raw, unedited output. One run, one machine, one binary. Every figure the
 README and the portfolio quote for 'my own installation' comes from this file.
@@ -19,7 +32,7 @@ README and the portfolio quote for 'my own installation' comes from this file.
 Commands, in order:
     reap -no-color -no-nudge
     reap gap -no-color -no-nudge
-    reap -json -no-nudge   (header fields only, full JSON not inlined)
+    reap -json -no-nudge   (header fields only; counts in 2026-08-23-summary.md)
 
 ================================================================
 $ reap -no-color -no-nudge
@@ -272,62 +285,62 @@ ecc:motion-ui                               ~36   ▱▱▱▱▱  ext  all   0 
 ecc:nextjs-turbopack                        ~36   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:ralphinho-rfc-pipeline                  ~36   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:safety-guard                            ~36   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:executing-plans                 ~36   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-03                          ~36   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:agentic-engineering                     ~35   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:ai-first-engineering                    ~35   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:design-system                           ~35   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:perl-patterns                           ~35   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:enterprise-agent-ops                    ~34   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:subagent-driven-development     ~34   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:systematic-debugging            ~34   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-07                          ~34   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-08                          ~34   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:continuous-agent-loop                   ~33   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:eval-harness                            ~33   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:iterative-retrieval                     ~31   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:test-driven-development         ~31   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-09                          ~31   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:nanoclaw-repl                           ~30   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:writing-plans                   ~30   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-13                          ~30   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:accessibility                           ~26   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:team-builder                            ~23   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:verification-loop                       ~23   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:finishing-a-development-branch  ~12   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:verification-before-completion  ~12   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:dispatching-parallel-agents     ~11   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-04                          ~12   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-12                          ~12   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-02                          ~11   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:carrier-relationship-management         ~10   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:logistics-exception-management          ~10   ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:requesting-code-review          ~10   ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-06                          ~10   ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:inventory-demand-planning               ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:returns-reverse-logistics               ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:receiving-code-review           ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:using-git-worktrees             ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-05                          ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-10                          ~9    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:customs-trade-compliance                ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:production-scheduling                   ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:quality-nonconformance                  ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:token-budget-advisor                    ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:using-superpowers               ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:writing-skills                  ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-11                          ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-14                          ~8    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:caveman-commit                      ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:caveman-compress                    ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:energy-procurement                      ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:mcp-server-patterns                     ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-ponytail:ponytail-debt                      ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-ponytail:ponytail-help                      ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-ponytail:ponytail-review                    ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-superpowers:brainstorming                   ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-blender-continuity                          ~6    ▱▱▱▱▱  own  all   0     never  REAP · unused
+plugin-02:skill-03                          ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-02:skill-04                          ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-02:skill-05                          ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-03:skill-01                          ~7    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+personal-skill-02                           ~6    ▱▱▱▱▱  own  all   0     never  REAP · unused
 caveman:caveman-help                        ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:caveman-review                      ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:caveman-stats                       ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:prompt-optimizer                        ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-impeccable:impeccable                       ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+plugin-01:skill-01                          ~6    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:cavecrew                            ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 caveman:caveman                             ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:blueprint                               ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
 ecc:frontend-a11y                           ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-ponytail:ponytail                           ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
-fable-mode                                  ~3    ▱▱▱▱▱  own  all   0     never  REAP · unused
+plugin-02:skill-01                          ~5    ▱▱▱▱▱  ext  all   0     never  REAP · unused
+personal-skill-03                           ~3    ▱▱▱▱▱  own  all   0     never  REAP · unused
 ecc:inherit-legacy-style                    ~146  ▰▰▱▱▱  ext  7     0     never  REAP · unused
 ecc:videodb                                 ~161  ▰▰▱▱▱  ext  1     0     never  REAP · unused
-superpowers-chrome:browsing                 ~63   ▱▱▱▱▱  ext  1     0     never  REAP · unused
+plugin-04:skill-02                          ~63   ▱▱▱▱▱  ext  1     0     never  REAP · unused
 
       ▸ mute  2 items · ~150 tok/session
 NAME              TOK          SRC  PERM  USES  LAST        JUDGMENT
@@ -336,42 +349,42 @@ skillreaper:gap   ~71   ▰▱▱▱▱  ext  all   5     2026-08-17  MUTE · he
 
       ▸ review  1 items · ~126 tok/session
 NAME                  TOK          SRC  PERM  USES  LAST   JUDGMENT
-self-improving-agent  ~126  ▰▱▱▱▱  own  all   0     never  REVIEW · no-transcript
+personal-skill-06     ~126  ▰▱▱▱▱  own  all   0     never  REVIEW · no-transcript
 
       ▸ keep  8 items · ~250 tok/session
 NAME                     TOK          SRC  PERM  USES  LAST        JUDGMENT
-graphify                 ~96   ▰▱▱▱▱  own  all   13    2026-08-17  KEEP · used
+personal-skill-04        ~96   ▰▱▱▱▱  own  all   13    2026-08-17  KEEP · used
 ecc:ck                   ~69   ▰▱▱▱▱  ext  all   0     never       KEEP · claude-md-ref
-graphify                 ~63   ▱▱▱▱▱  own  all   13    2026-08-17  KEEP · used
-ponytail:ponytail-audit  ~7    ▱▱▱▱▱  ext  all   2     2026-08-17  KEEP · used
-submit-to-awesome        ~5    ▱▱▱▱▱  own  all   2     2026-08-18  KEEP · used
-ship-release             ~4    ▱▱▱▱▱  own  all   6     2026-08-22  KEEP · used
-afk-guard                ~3    ▱▱▱▱▱  own  all   2     2026-08-22  KEEP · used
-repo-audit               ~3    ▱▱▱▱▱  own  all   4     2026-08-22  KEEP · used
+personal-skill-04        ~63   ▱▱▱▱▱  own  all   13    2026-08-17  KEEP · used
+plugin-02:skill-02       ~7    ▱▱▱▱▱  ext  all   2     2026-08-17  KEEP · used
+personal-skill-08        ~5    ▱▱▱▱▱  own  all   2     2026-08-18  KEEP · used
+personal-skill-07        ~4    ▱▱▱▱▱  own  all   6     2026-08-22  KEEP · used
+personal-skill-01        ~3    ▱▱▱▱▱  own  all   2     2026-08-22  KEEP · used
+personal-skill-05        ~3    ▱▱▱▱▱  own  all   4     2026-08-22  KEEP · used
 
   ── MCP SERVERS (tool schemas injected; weight unknown without running them) ────────────────────────────────────────────────────────────
       ▸ reap  10 items
 NAME                 TOK   SRC   PERM  USES  LAST   JUDGMENT
-blender                 ?  proj  -     0     never  REAP · unused
-caveman-shrink          ?  proj  -     0     never  REAP · unused
+mcp-server-01           ?  proj  -     0     never  REAP · unused
+mcp-server-02           ?  proj  -     0     never  REAP · unused
 context7                ?  ext   -     0     never  REAP · unused
 exa                     ?  ext   -     0     never  REAP · unused
-findskills              ?  proj  -     0     never  REAP · unused
+mcp-server-05           ?  proj  -     0     never  REAP · unused
 github                  ?  ext   -     0     never  REAP · unused
-inaz                    ?  usr   -     0     never  REAP · unused
+mcp-server-07           ?  usr   -     0     never  REAP · unused
 memory                  ?  ext   -     0     never  REAP · unused
 sequential-thinking     ?  ext   -     0     never  REAP · unused
-serena                  ?  usr   -     0     never  REAP · unused
+mcp-server-08           ?  usr   -     0     never  REAP · unused
 
       ▸ keep  3 items
 NAME        TOK   SRC  PERM  USES  LAST        JUDGMENT
-chrome         ?  ext  -     4     2026-08-23  KEEP · used
-headroom       ?  usr  -     29    2026-08-10  KEEP · used
+mcp-server-03  ?  ext  -     4     2026-08-23  KEEP · used
+mcp-server-06  ?  usr  -     29    2026-08-10  KEEP · used
 playwright     ?  ext  -     7     2026-08-22  KEEP · used
 
       · info  1 items
 NAME             TOK   SRC              PERM  USES  LAST  JUDGMENT
-claude_ai_Figma     ?  transcript-only  -     -     -     -
+mcp-server-04       ?  transcript-only  -     -     -     -
 
   ── AGENTS (description injected every session) ────────────────────────────────────────────────────────────
       ▸ reap  68 items · ~3959 tok/session
@@ -400,7 +413,7 @@ ecc:go-build-resolver            ~50   ▰▰▱▱▱  ext  6     0     never  
 ecc:code-simplifier              ~49   ▰▰▱▱▱  ext  6     0     never  REAP · unused
 ecc:gan-generator                ~45   ▰▰▱▱▱  ext  6     0     never  REAP · unused
 ecc:marketing-agent              ~92   ▰▰▰▰▱  ext  5     0     never  REAP · unused
-superpowers-chrome:browser-user  ~76   ▰▰▰▰▱  ext  5     0     never  REAP · unused
+plugin-04:agent-01               ~76   ▰▰▰▰▱  ext  5     0     never  REAP · unused
 ecc:seo-specialist               ~68   ▰▰▰▱▱  ext  5     0     never  REAP · unused
 ecc:a11y-architect               ~63   ▰▰▰▱▱  ext  5     0     never  REAP · unused
 ecc:tdd-guide                    ~53   ▰▰▱▱▱  ext  5     0     never  REAP · unused
@@ -479,10 +492,10 @@ NAME                                          TOK          SRC     PERM  USES  L
 ~/.gemini/GEMINI.md                           ~0    ▱▱▱▱▱  global  -     -     -     -
 
   ── 4 warnings ──
-    /Users/eugeniozamengopontrelli/.codex/config.toml: unreadable JSON: invalid character 'p' looking for beginning of value
-    /Users/eugeniozamengopontrelli/.gemini: Gemini CLI usage is not counted because its transcripts use a format skillreaper does not parse yet (gemini-json); its items are shown as REVIEW, not REAP/MUTE.
-    /Users/eugeniozamengopontrelli/.openclaw: OpenClaw usage is not counted because it exposes no session transcripts at all, so nothing can be observed about its items; its items are shown as REVIEW, not REAP/MUTE.
-    /Users/eugeniozamengopontrelli/.config/opencode: OpenCode usage is not counted because no SQLite session history was found; its items are shown as REVIEW, not REAP/MUTE.
+    ~/.codex/config.toml: unreadable JSON: invalid character 'p' looking for beginning of value
+    ~/.gemini: Gemini CLI usage is not counted because its transcripts use a format skillreaper does not parse yet (gemini-json); its items are shown as REVIEW, not REAP/MUTE.
+    ~/.openclaw: OpenClaw usage is not counted because it exposes no session transcripts at all, so nothing can be observed about its items; its items are shown as REVIEW, not REAP/MUTE.
+    ~/.config/opencode: OpenCode usage is not counted because no SQLite session history was found; its items are shown as REVIEW, not REAP/MUTE.
 
   ▸ reap prune  - 367 items · ~19755 tok/session reclaimed
   ▸ reap mute  - skillreaper:reap, skillreaper:gap (~150 tok total)
@@ -511,12 +524,12 @@ $ reap gap -no-color -no-nudge
   high firing rate + low quality = context burned every call (not caught by mute)
 
   TOOL                                      CALLS QUALITY                       AVG
-  mcp__headroom__headroom_stats                 1     93%   ▰▰▰▰▰▰▰▰▰▱   ~      608
-  mcp__claude_ai_Figma__download_assets         5     96%   ▰▰▰▰▰▰▰▰▰▱   ~      812
-  mcp__headroom__headroom_retrieve             28     99%   ▰▰▰▰▰▰▰▰▰▱   ~     1.2k
+  mcp__mcp-server-06__mcp-server-06_stats       1     93%   ▰▰▰▰▰▰▰▰▰▱   ~      608
+  mcp__mcp-server-04__download_assets           5     96%   ▰▰▰▰▰▰▰▰▰▱   ~      812
+  mcp__mcp-server-06__mcp-server-06_retrieve   28     99%   ▰▰▰▰▰▰▰▰▰▱   ~     1.2k
   mcp__plugin_ecc_playwright__browser_nav…      6    100%   ▰▰▰▰▰▰▰▰▰▰   ~       97
-  mcp__plugin_superpowers-chrome_chrome__…      4    100%   ▰▰▰▰▰▰▰▰▰▰   ~      176
-  mcp__claude_ai_Figma__get_metadata            3    100%   ▰▰▰▰▰▰▰▰▰▰   ~     1.1k
-  mcp__claude_ai_Figma__get_screenshot          1    100%   ▰▰▰▰▰▰▰▰▰▰   ~      496
-  mcp__claude_ai_Figma__whoami                  1    100%   ▰▰▰▰▰▰▰▰▰▰   ~      357
+  mcp__plugin_plugin-04_mcp-server-03__…        4    100%   ▰▰▰▰▰▰▰▰▰▰   ~      176
+  mcp__mcp-server-04__get_metadata              3    100%   ▰▰▰▰▰▰▰▰▰▰   ~     1.1k
+  mcp__mcp-server-04__get_screenshot            1    100%   ▰▰▰▰▰▰▰▰▰▰   ~      496
+  mcp__mcp-server-04__whoami                    1    100%   ▰▰▰▰▰▰▰▰▰▰   ~      357
   mcp__plugin_ecc_playwright__browser_res…      1    100%   ▰▰▰▰▰▰▰▰▰▰   ~       97

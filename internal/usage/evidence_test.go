@@ -183,7 +183,7 @@ func TestParseCodex(t *testing.T) {
 		map[string]any{"type": "event_msg", "payload": map[string]any{"type": "mcp_tool_call_end", "call_id": "c", "invocation": map[string]any{"server": "other"}}})
 	writeLines(t, filepath.Join(dir, "2026", "not-a-rollout.jsonl"), map[string]any{"role": "user"})
 
-	st, err := ParseCodex(dir, time.Time{}, 30, nil, nil)
+	st, err := ParseCodex(dir, Window{Days: 30}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

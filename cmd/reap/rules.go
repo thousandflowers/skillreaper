@@ -19,18 +19,18 @@ type commandRule struct {
 // restrictedFlags are the ones that change what a command does or prints. The
 // rest (--days, --claude-dir and so on) tune the shared scan and mean the same
 // everywhere.
-const restrictedFlags = "json md agent quiet yes all dry-run source list remove"
+const restrictedFlags = "json md agent quiet yes all dry-run source list remove until"
 
 var commandRules = map[string]commandRule{
-	"":               {0, "json md agent quiet"},
+	"":               {0, "json md agent quiet until"},
 	"menu":           {0, ""},
 	"reinvest":       {0, "dry-run"},
-	"gap":            {0, "json md agent"},
-	"by-project":     {0, "json"},
-	"route":          {0, "json md"},
-	"apm":            {0, "json md"},
-	"manifest":       {1, "json"},
-	"why":            {1, "json"},
+	"gap":            {0, "json md agent until"},
+	"by-project":     {0, "json until"},
+	"route":          {0, "json md until"},
+	"apm":            {0, "json md until"},
+	"manifest":       {1, "json until"},
+	"why":            {1, "json until"},
 	"keep":           {1, "list remove"},
 	"mute":           {1, "json quiet yes all source"},
 	"unmute":         {1, "all yes"},

@@ -4,6 +4,83 @@ Notable changes to skillreaper. This file starts at 0.8.0; notes for earlier
 releases are on the [GitHub releases
 page](https://github.com/thousandflowers/skillreaper/releases).
 
+## Unreleased
+
+### Added
+
+- **`--since` and `--until` name the evidence window by its dates**, for "what
+  was I using in June": a date (`2026-06-01`) or an RFC 3339 time, in place of
+  `--days`. Every report says which window it read, and says when the
+  transcripts on disk do not reach back that far. `--until` is for commands
+  that report: what is unused in a past window may be in use today, so
+  `prune`, `mute` and `delete` refuse it. `--json` gains `Since` and `Until`
+  when they are given.
+
+### Changed
+
+- **Transcripts are read in parallel**, up to eight at once, with the same
+  output. On 1664 transcripts (4.1 GB) a run without the cache went from
+  18.6 s to 4.3 s.
+
+## 0.10.0
+
+**A security fix first: an MCP server's command no longer reaches `--json`,
+snapshots or the menu with its arguments in full. Then a mute a plugin update
+undid is proposed again, and two fixes.**
+
+### Security
+
+- **An MCP server's command is shown as the command and its package only.**
+  Flags keep their names; every other argument reads `<arg>`, a credential
+  reads `<redacted>`, a path reads `…/` and its last part, and a URL reads as
+  scheme and host. Before, the whole command line went into `--json`, into
+  `reap snapshot` files and into the menu's card, with only the values that
+  came after a telling name (`--api-key`, `TOKEN=`) masked: a key passed as a
+  bare argument, after a flag like `-k`, or a private path was shown as
+  written.
+- **Values shaped like a token are masked wherever they stand** in a shown
+  command, an MCP server's or a hook's: `sk-…`, `ghp_…`, `github_pat_…`,
+  Slack `xoxb-…`, `AKIA…`, `AIza…`, JWTs, and 32 or more hex or base64
+  characters. Paths, ids and plugin version folders are never touched, so
+  inventory, verdicts and mutes match exactly as before.
+- **Snapshots saved by earlier versions may hold unredacted arguments.** They
+  sit beside the evidence digest, in `snapshots/` under skillreaper's state
+  folder (on macOS `~/Library/Application Support/skillreaper/`). Delete the
+  ones you do not need, and do not share them. A `--json` output saved from an
+  earlier version can hold the same.
+
+### Changed
+
+- **A mute a plugin update undid is proposed again.** An update puts a
+  plugin's skills in a new version folder, with their descriptions back, and
+  the mute was lost without a word: the skill read as a fresh install inside
+  its grace days, out of reach of `reap mute --all`, while `reap unmute` still
+  listed it. Now reap matches the new file to the old mute, gives it MUTE with
+  the reason `mute-lost` (grace or not), says so in the report and in the
+  weekly nudge, lists it under "re-mute after plugin update" in the question
+  `reap mute --all` asks, and marks the old entry in `reap unmute`. It
+  re-mutes only when you answer yes.
+
+### Fixed
+
+- **A plugin's own CLAUDE.md no longer protects skills.** A session can run
+  with its working folder inside the folder where an agent unpacks a plugin
+  (Claude Code's `plugins/cache`, Codex's `.tmp/plugins`, OpenCode's
+  `plugins` and `~/.cache/opencode`, Gemini's and Cursor's `extensions`,
+  Hermes's `desktop-plugins`). reap read the CLAUDE.md there, the plugin
+  author's note to contributors, as yours, and held every skill it named at
+  KEEP(claude-md-ref). A project's CLAUDE.md still protects.
+- **A muted row shows the date it was installed.** It read as installed at
+  the moment of the run. Its grace days after an unmute are unchanged.
+
+### Upgrading from 0.9
+
+- In `--json`, an MCP server's `Description` is now the redacted summary
+  (`npx @acme/mcp --api-key <redacted>`), not its full command line.
+- `--json` gains `MuteLostCount`, and rows can carry the reason `mute-lost`.
+- Skills named only in a plugin's CLAUDE.md move from KEEP(claude-md-ref)
+  to the verdict their use earns, usually REAP(unused).
+
 ## 0.9.0
 
 **`skillreaper` now opens a menu: every item on one screen, a choice per row or

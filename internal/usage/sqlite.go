@@ -110,9 +110,9 @@ func sqliteHasTable(ctx context.Context, bin, path, table string) bool {
 // which a hand-rolled page parser would not.
 //
 // Returns ErrNoSQLite when the CLI is absent; any query or decode failure is
-// returned as a wrapped error. It never panics. windowDays is carried into
-// Stats; rows whose created_at is parseable and before cutoff are skipped.
-func ParseSQLite(path string, cutoff time.Time, windowDays int) (*Stats, error) {
+// returned as a wrapped error. It never panics. Rows whose
+// created_at is parseable and outside the window are skipped.
+func ParseSQLite(path string, window Window) (*Stats, error) {
 	bin, err := exec.LookPath(sqlite3Bin)
 	if err != nil {
 		return nil, ErrNoSQLite
@@ -149,7 +149,7 @@ func ParseSQLite(path string, cutoff time.Time, windowDays int) (*Stats, error) 
 		return nil, fmt.Errorf("sqlite3 start failed for %s: %w", path, err)
 	}
 
-	st := NewStats(windowDays)
+	st := window.stats()
 	limitedStdout := &byteLimitReader{r: stdout, limit: sqliteOutputLimit}
 	var sessionCount int
 	var scanErr error
@@ -158,9 +158,9 @@ func ParseSQLite(path string, cutoff time.Time, windowDays int) (*Stats, error) 
 		// source, not seen in real data here: a fire is proof, no fire is not.
 		st.PositiveOnly = true
 		st.ToolSep = "_"
-		sessionCount, scanErr = scanSQLiteRows(limitedStdout, st, cutoff, partRow)
+		sessionCount, scanErr = scanSQLiteRows(limitedStdout, st, partRow)
 	} else {
-		sessionCount, scanErr = parseSQLiteRows(limitedStdout, st, cutoff)
+		sessionCount, scanErr = parseSQLiteRows(limitedStdout, st)
 	}
 	if scanErr != nil && cmd.Process != nil {
 		_ = cmd.Process.Kill()
@@ -211,8 +211,8 @@ func (r *byteLimitReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func parseSQLiteRows(r io.Reader, st *Stats, cutoff time.Time) (int, error) {
-	return scanSQLiteRows(r, st, cutoff, messageRow)
+func parseSQLiteRows(r io.Reader, st *Stats) (int, error) {
+	return scanSQLiteRows(r, st, messageRow)
 }
 
 // sqliteRow turns one row's content into blocks, and says whether the row itself
@@ -264,7 +264,7 @@ func partRow(content []byte, st *Stats, ts time.Time) ([]contentBlock, bool) {
 	return nil, false
 }
 
-func scanSQLiteRows(r io.Reader, st *Stats, cutoff time.Time, decode sqliteRow) (int, error) {
+func scanSQLiteRows(r io.Reader, st *Stats, decode sqliteRow) (int, error) {
 	sessions := map[string]bool{}
 	pending := map[string]pendingSkill{}
 	mcpPending := map[string]pendingMCP{}
@@ -311,7 +311,7 @@ func scanSQLiteRows(r io.Reader, st *Stats, cutoff time.Time, decode sqliteRow) 
 		ts := parseSQLiteTime(string(cols[1]))
 		content := cols[2]
 
-		if !ts.IsZero() && ts.Before(cutoff) {
+		if st.outsideWindow(ts) {
 			continue
 		}
 		if session != curSession {

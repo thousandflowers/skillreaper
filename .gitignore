@@ -14,3 +14,13 @@ docs/gif-helpers/*
 !docs/gif-helpers/demo-fixture.sh
 !docs/gif-helpers/hero-fixture.sh
 !docs/gif-helpers/menu-fixture.sh
+
+# Material for launch posts: local only.
+post-assets/
+
+# Full reap -json payloads name every item and path on a machine: local only.
+# Counts go in a *-summary.md next to the raw text. Tracked files stay tracked.
+docs/measurements/*.json
+# Raw text output of a run names the same things: local too. The 2026-08-23
+# text stays tracked: the README and portfolio figures cite it.
+docs/measurements/*.txt

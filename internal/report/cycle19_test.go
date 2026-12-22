@@ -50,8 +50,8 @@ func TestOneDayAndOneSessionAreSingular(t *testing.T) {
 			t.Errorf("%s:\n%s", name, said)
 		}
 	}
-	if got := windowOf(1, 1); got != "last 1 day · 1 session" {
-		t.Errorf("windowOf(1, 1) = %q", got)
+	if got := windowOf(&Report{WindowDays: 1, Sessions: 1}); got != "last 1 day · 1 session" {
+		t.Errorf("windowOf(&Report{WindowDays: 1, Sessions: 1}) = %q", got)
 	}
 }
 

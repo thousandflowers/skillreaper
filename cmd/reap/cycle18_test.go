@@ -76,7 +76,7 @@ func TestNothingToReapPointsAtTheWarnings(t *testing.T) {
 	home := deleteHome(t)
 	putSkill(t, home, "zzmaybeused")
 	locked := filepath.Join(home, ".claude", "projects", "p", "locked.jsonl")
-	mustWriteFile(t, locked, `{"type":"user","sessionId":"l","timestamp":"2026-11-16T10:00:00Z","message":{"content":"hi"}}`+"\n")
+	mustWriteFile(t, locked, `{"type":"user","sessionId":"l","timestamp":"`+recently()+`","message":{"content":"hi"}}`+"\n")
 	if err := os.Chmod(locked, 0); err != nil {
 		t.Fatal(err)
 	}

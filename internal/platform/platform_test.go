@@ -3,6 +3,7 @@ package platform
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -228,6 +229,29 @@ func TestEveryPlatformAppearsInTheREADME(t *testing.T) {
 	for _, p := range All() {
 		if !strings.Contains(readme, p.Name) {
 			t.Errorf("platform %q is supported but never named in README.md", p.Name)
+		}
+	}
+}
+
+// Claude Code's install folder follows -claude-dir; without one it is the
+// default ~/.claude. Every other tool's is under its own config dir, or the
+// "~/" path its row names.
+func TestInstallRootsFollowTheClaudeDirAndExpandHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	for _, tc := range []struct{ claudeDir, want string }{
+		{"", filepath.Join(home, ".claude", "plugins")},
+		{"/elsewhere/claude", filepath.Join("/elsewhere/claude", "plugins")},
+	} {
+		roots := InstallRoots(tc.claudeDir)
+		if !slices.Contains(roots, tc.want) {
+			t.Errorf("InstallRoots(%q) = %v, want it to hold %s", tc.claudeDir, roots, tc.want)
+		}
+		for _, want := range []string{filepath.Join(home, ".cache", "opencode"), filepath.Join(home, ".codex", ".tmp", "plugins")} {
+			if !slices.Contains(roots, want) {
+				t.Errorf("InstallRoots(%q) = %v, want it to hold %s", tc.claudeDir, roots, want)
+			}
 		}
 	}
 }

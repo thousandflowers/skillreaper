@@ -20,8 +20,8 @@ import (
 // and tool naming come from Codex's protocol and were not seen in real data. A
 // skill can also reach Codex with no call on record, so the result is
 // PositiveOnly: a fire is proof, and no fire is not.
-func ParseCodex(dir string, cutoff time.Time, windowDays int, needs func(id string) bool, observe func(id string, one *Stats)) (*Stats, error) {
-	st, err := parseTree(dir, cutoff, windowDays, needs, observe, parseCodexFile)
+func ParseCodex(dir string, window Window, needs func(id string) bool, observe func(id string, one *Stats)) (*Stats, error) {
+	st, err := parseTree(dir, window, needs, observe, parseCodexFile)
 	if st != nil {
 		st.PositiveOnly = true
 	}

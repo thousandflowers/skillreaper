@@ -74,4 +74,4 @@ jobs:
       # The README's measured blocks are generated the same way, and went stale
       # the same way before this step: regenerate them and fail on any change.
       - name: README numbers match the binary
-        run: make readme-numbers && git diff --exit-code README.md
+        run: make readme-numbers && git diff --exit-code README.md docs/reference.md

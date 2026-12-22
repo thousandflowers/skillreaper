@@ -40,6 +40,9 @@ const (
 	ReasonClaudeMDRef = "claude-md-ref"
 	// ReasonMuted sets apart a skill the user muted: reap has no evidence on it.
 	ReasonMuted = "muted"
+	// ReasonMuteLost marks a MUTE the user chose once, which a plugin update or
+	// an edit undid. It is proposed again, grace or not; never applied alone.
+	ReasonMuteLost = "mute-lost"
 	// ReasonHookLoaded holds a skill at KEEP because its plugin's SessionStart
 	// hook injects it: it is in use with no invocation on record.
 	ReasonHookLoaded = "hook-loaded"

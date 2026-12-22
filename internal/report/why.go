@@ -61,6 +61,7 @@ type ExplainInput struct {
 	Muted         bool // is this skill currently muted
 	ClaudeMDRef   bool // referenced in a CLAUDE.md
 	ClaudeMDPlain bool // in a CLAUDE.md only as a plain word, which protects nothing
+	PastWindow    bool // the window has closed: a use on record may be from after it
 	Now           time.Time
 }
 
@@ -147,6 +148,11 @@ func BuildExplanation(row Row, sessions int, in ExplainInput) Explanation {
 		e.Muted = in.Muted
 	}
 	e.Recommendation = recommendationFor(row, sessions, in)
+	if in.PastWindow {
+		for _, said := range []*string{&e.Summary, &e.LastSeen, &e.Recommendation} {
+			*said = strings.ReplaceAll(*said, "before this window", "outside this window")
+		}
+	}
 	return e
 }
 
@@ -190,6 +196,8 @@ func summaryFor(row Row) string {
 		return "manually protected via the keep-list"
 	case ReasonClaudeMDRef:
 		return "referenced in CLAUDE.md — protected from pruning"
+	case ReasonMuteLost:
+		return "you muted it, and a plugin update or an edit brought its description back: reap mute --all mutes it again"
 	case ReasonMuted:
 		return "you muted it, so it cannot fire on its own and its uses prove nothing"
 	case ReasonHookLoaded:

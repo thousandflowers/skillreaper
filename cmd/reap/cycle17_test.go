@@ -61,7 +61,7 @@ func TestWhatIsAtWorkWithNoUseOnRecordIsNotReaped(t *testing.T) {
 func TestAServerEndingInAnUnderscoreMakesNoGhostRow(t *testing.T) {
 	home := deleteHome(t)
 	mustWriteFile(t, filepath.Join(home, ".claude.json"), `{"mcpServers":{"under.":{"command":"x"}}}`)
-	call := `{"type":"assistant","sessionId":"u","timestamp":"2026-11-16T10:00:00Z","message":{"content":[{"type":"tool_use","id":"t1","name":"mcp__under___tool","input":{}}]}}`
+	call := `{"type":"assistant","sessionId":"u","timestamp":"`+recently()+`","message":{"content":[{"type":"tool_use","id":"t1","name":"mcp__under___tool","input":{}}]}}`
 
 	verdict, _ := verdictsAfter(t, home, call)
 
@@ -76,7 +76,7 @@ func TestAnUnreadableTranscriptCondemnsNothing(t *testing.T) {
 	home := deleteHome(t)
 	putSkill(t, home, "zzmaybeused")
 	locked := filepath.Join(home, ".claude", "projects", "p", "locked.jsonl")
-	mustWriteFile(t, locked, `{"type":"user","sessionId":"l","timestamp":"2026-11-16T10:00:00Z","message":{"content":"hi"}}`+"\n")
+	mustWriteFile(t, locked, `{"type":"user","sessionId":"l","timestamp":"`+recently()+`","message":{"content":"hi"}}`+"\n")
 	if err := os.Chmod(locked, 0); err != nil {
 		t.Fatal(err)
 	}

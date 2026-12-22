@@ -61,6 +61,7 @@ type ExplainInput struct {
 	Muted         bool // is this skill currently muted
 	ClaudeMDRef   bool // referenced in a CLAUDE.md
 	ClaudeMDPlain bool // in a CLAUDE.md only as a plain word, which protects nothing
+	PastWindow    bool // the window has closed: a use on record may be from after it
 	Now           time.Time
 }
 
@@ -147,6 +148,11 @@ func BuildExplanation(row Row, sessions int, in ExplainInput) Explanation {
 		e.Muted = in.Muted
 	}
 	e.Recommendation = recommendationFor(row, sessions, in)
+	if in.PastWindow {
+		for _, said := range []*string{&e.Summary, &e.LastSeen, &e.Recommendation} {
+			*said = strings.ReplaceAll(*said, "before this window", "outside this window")
+		}
+	}
 	return e
 }
 

@@ -552,7 +552,7 @@ func TestWindowGoesByEachEventsOwnTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	var observed *Stats
-	st, err := ParseObserving(dir, now.AddDate(0, 0, -30), 30, func(string) bool { return true },
+	st, err := ParseObserving(dir, Window{Start: now.AddDate(0, 0, -30), Days: 30}, func(string) bool { return true },
 		func(_ string, one *Stats) { observed = one })
 	if err != nil {
 		t.Fatal(err)

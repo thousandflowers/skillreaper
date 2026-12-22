@@ -232,7 +232,7 @@ func RenderText(w io.Writer, r *Report, color bool) {
 		caveats = append(caveats, nOf(n, "warning")+" below")
 	}
 	fmt.Fprintln(w)
-	for _, line := range mastheadLines("skillreaper · "+windowOf(r.WindowDays, r.Sessions), caveats, width-2) {
+	for _, line := range mastheadLines("skillreaper · "+windowOf(r), caveats, width-2) {
 		fmt.Fprintf(w, "  %s\n", paint(cBold, line))
 	}
 
@@ -640,7 +640,7 @@ func sentence(note string) string { return strings.ToUpper(note[:1]) + note[1:] 
 // RenderMarkdown writes the report as a shareable Markdown document.
 func RenderMarkdown(w io.Writer, r *Report) {
 	fmt.Fprintf(w, "# skillreaper report\n\n")
-	fmt.Fprintf(w, "Window: %s analyzed\n\n", windowOf(r.WindowDays, r.Sessions))
+	fmt.Fprintf(w, "Window: %s analyzed\n\n", windowOf(r))
 	fmt.Fprintf(w, "**%s · ~%d dead tokens/session · ~$%.2f/month**\n",
 		NewHeadline(r).Line(), r.DeadTokensPerSession, r.MoneyPerMonth)
 	if note := averageNote(r); note != "" {
@@ -868,8 +868,44 @@ func ReclaimSaid(figure string, unmeasured, items int) string {
 func nOf(n int, word string) string { return fmt.Sprintf("%d %s", n, Plural(n, word)) }
 
 // windowOf says what a report was measured over.
-func windowOf(days, sessions int) string {
-	return "last " + nOf(days, "day") + " · " + nOf(sessions, "session")
+func windowOf(r *Report) string {
+	return r.windowSpan() + " · " + nOf(r.Sessions, "session")
+}
+
+// windowSpan is the window in words: "last 30 days", "since 2026-06-01" or
+// "2026-06-01 to 2026-06-30".
+func (r *Report) windowSpan() string {
+	switch {
+	case r.Since == nil:
+		return "last " + nOf(r.WindowDays, "day")
+	case r.Until == nil:
+		return "since " + boundText(*r.Since)
+	}
+	return boundText(*r.Since) + " to " + boundText(r.Until.Add(-time.Nanosecond))
+}
+
+// spanInWords is the window as it reads inside a sentence.
+func (r *Report) spanInWords() string {
+	switch {
+	case r.Since == nil:
+		return "in the " + r.windowSpan()
+	case r.Until == nil:
+		return r.windowSpan()
+	}
+	return "from " + r.windowSpan()
+}
+
+// boundText is a bound as a date, with the time when it is not a day's edge.
+func boundText(t time.Time) string {
+	edge := t.Add(time.Nanosecond) // the last instant of a day reads as that day
+	if t.Equal(startOfDay(t)) || edge.Equal(startOfDay(edge)) {
+		return t.Format("2006-01-02")
+	}
+	return t.Round(time.Second).Format("2006-01-02 15:04 MST")
+}
+
+func startOfDay(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
 }
 
 // mastheadLines is the opening line with its caveats beside it, or under it

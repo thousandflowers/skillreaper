@@ -4,6 +4,24 @@ Notable changes to skillreaper. This file starts at 0.8.0; notes for earlier
 releases are on the [GitHub releases
 page](https://github.com/thousandflowers/skillreaper/releases).
 
+## Unreleased
+
+### Added
+
+- **`--since` and `--until` name the evidence window by its dates**, for "what
+  was I using in June": a date (`2026-06-01`) or an RFC 3339 time, in place of
+  `--days`. Every report says which window it read, and says when the
+  transcripts on disk do not reach back that far. `--until` is for commands
+  that report: what is unused in a past window may be in use today, so
+  `prune`, `mute` and `delete` refuse it. `--json` gains `Since` and `Until`
+  when they are given.
+
+### Changed
+
+- **Transcripts are read in parallel**, up to eight at once, with the same
+  output. On 1664 transcripts (4.1 GB) a run without the cache went from
+  18.6 s to 4.3 s.
+
 ## 0.10.0
 
 **A security fix first: an MCP server's command no longer reaches `--json`,

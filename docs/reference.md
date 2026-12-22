@@ -64,6 +64,8 @@ With `npx` and nothing installed there is no `reap` on your PATH: write
 | `reap --json` | Structured JSON output |
 | `reap --md` | Markdown report |
 | `reap --days 7` | Shorter evidence window |
+| `reap --since 2026-06-01` | Evidence from that day on, in place of `--days` |
+| `reap --since 2026-06-01 --until 2026-06-30` | A past window, both days included. Reports only: `prune`, `mute` and `delete` refuse `--until` |
 | `reap --mute-threshold 0.20` | Uses ÷ sessions below which MUTE triggers (default 20%) |
 | `reap version` | Print version |
 

@@ -33,7 +33,7 @@ func TestParallelParseGivesWhatOneReaderGives(t *testing.T) {
 	read := func(procs int) (string, []string) {
 		defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(procs))
 		var order []string
-		st, err := ParseObserving(dir, at.AddDate(0, 0, -30), 30, nil, func(id string, _ *Stats) { order = append(order, id) })
+		st, err := ParseObserving(dir, Window{Start: at.AddDate(0, 0, -30), Days: 30}, nil, func(id string, _ *Stats) { order = append(order, id) })
 		if err != nil {
 			t.Fatal(err)
 		}

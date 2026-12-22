@@ -128,7 +128,7 @@ func RenderGap(w io.Writer, r *Report, color bool) {
 	g := r.Gap
 
 	fmt.Fprintf(w, "\n  %s\n", paint(cCyan,
-		rule("loaded vs fired · "+windowOf(r.WindowDays, r.Sessions), width-2)))
+		rule("loaded vs fired · "+windowOf(r), width-2)))
 
 	if g == nil || g.Loaded == 0 {
 		fmt.Fprintf(w, "\n  %s\n\n", paint(cDim, "no inventory found."))
@@ -258,7 +258,7 @@ func renderBrokenSkills(w io.Writer, r *Report, width int, paint func(code, s st
 func RenderGapMarkdown(w io.Writer, r *Report) {
 	g := r.Gap
 	fmt.Fprintf(w, "# loaded vs fired\n\n")
-	fmt.Fprintf(w, "Window: %s\n\n", windowOf(r.WindowDays, r.Sessions))
+	fmt.Fprintf(w, "Window: %s\n\n", windowOf(r))
 	if g == nil || g.Loaded == 0 {
 		fmt.Fprintln(w, "_No inventory found._")
 		return

@@ -44,7 +44,7 @@ func TestParseSQLite(t *testing.T) {
 	db := makeFixtureDB(t)
 
 	cutoff := time.Unix(1717100000, 0) // before every fixture row
-	st, err := ParseSQLite(db, cutoff, 30)
+	st, err := ParseSQLite(db, Window{Start: cutoff, Days: 30})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestParseSQLiteWindowFilter(t *testing.T) {
 
 	// Cutoff after all rows → everything filtered out, no uses counted.
 	cutoff := time.Unix(1717300000, 0)
-	st, err := ParseSQLite(db, cutoff, 30)
+	st, err := ParseSQLite(db, Window{Start: cutoff, Days: 30})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ INSERT INTO messages (session_id, role, content, created_at) VALUES
 		t.Fatalf("seed sqlite: %v\n%s", err, out)
 	}
 
-	st, err := ParseSQLite(db, time.Unix(1717100000, 0), 30)
+	st, err := ParseSQLite(db, Window{Start: time.Unix(1717100000, 0), Days: 30})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +118,7 @@ INSERT INTO messages (session_id, role, content, created_at) VALUES
 		t.Fatalf("seed sqlite: %v\n%s", err, out)
 	}
 
-	st, err := ParseSQLite(db, time.Unix(1717100000, 0), 30)
+	st, err := ParseSQLite(db, Window{Start: time.Unix(1717100000, 0), Days: 30})
 	if err == nil {
 		t.Fatal("expected ParseSQLite to report an overlong row")
 	}
@@ -139,7 +139,7 @@ func TestParseSQLiteOutputLimitReturnsIncompletePartialStats(t *testing.T) {
 	sqliteOutputLimit = 64
 	defer func() { sqliteOutputLimit = oldLimit }()
 
-	st, err := ParseSQLite(db, time.Unix(1717100000, 0), 30)
+	st, err := ParseSQLite(db, Window{Start: time.Unix(1717100000, 0), Days: 30})
 	if err == nil {
 		t.Fatal("expected ParseSQLite to reject output over the byte limit")
 	}
@@ -162,7 +162,7 @@ func TestParseSQLiteBadFile(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("this is not a sqlite database"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ParseSQLite(bad, time.Unix(0, 0), 30); err == nil {
+	if _, err := ParseSQLite(bad, Window{Start: time.Unix(0, 0), Days: 30}); err == nil {
 		t.Error("expected an error for a non-sqlite file, got nil")
 	}
 }
@@ -190,7 +190,7 @@ INSERT INTO messages (session_id, role, content, created_at) VALUES
 		t.Fatalf("seed sqlite: %v\n%s", err, out)
 	}
 
-	st, err := ParseSQLite(db, time.Unix(1717100000, 0), 30)
+	st, err := ParseSQLite(db, Window{Start: time.Unix(1717100000, 0), Days: 30})
 	if st == nil {
 		t.Fatal("expected stats even with an overlong row")
 	}
@@ -245,7 +245,7 @@ INSERT INTO part VALUES('p3','m','s1',1893456000000,0,'{"type":"text","text":"th
 	}
 	before := fmt.Sprint(listing())
 
-	st, err := ParseSQLite(db, time.Time{}, 30)
+	st, err := ParseSQLite(db, Window{Start: time.Time{}, Days: 30})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -77,7 +77,9 @@ type Stats struct {
 	ModelUse map[string]int `json:",omitempty"`
 	// windowStart is the earliest event that counts as use. Zero counts all.
 	windowStart time.Time
-	older       olderUses
+	// windowEnd is the instant the window closes at. Zero means it is still open.
+	windowEnd time.Time
+	older     olderUses
 
 	// Measured is the provider's own token accounting, summed over every
 	// assistant message in the window. It measures whole requests and can
@@ -156,7 +158,7 @@ type Stats struct {
 const ToolSepDefault = "__"
 
 func (s *Stats) recordTool(name string, ts time.Time) {
-	if s.beforeWindow(ts) {
+	if s.outsideWindow(ts) {
 		return
 	}
 	if s.ToolCalls == nil {
@@ -279,6 +281,12 @@ func (s *Stats) beforeWindow(ts time.Time) bool {
 	return !s.windowStart.IsZero() && !ts.IsZero() && ts.Before(s.windowStart)
 }
 
+// outsideWindow reports an event that does not count as use in the window:
+// older than it, or later than the end of a window that has one.
+func (s *Stats) outsideWindow(ts time.Time) bool {
+	return s.beforeWindow(ts) || !s.windowEnd.IsZero() && !ts.Before(s.windowEnd)
+}
+
 // olderUses are the uses seen before the window. They do not count as use in the
 // window, but they are real history and the durable record keeps them.
 type olderUses struct {
@@ -324,6 +332,9 @@ func (s *Stats) record(cat scan.Category, key string, ts time.Time) {
 		s.older.add(cat, key, ts)
 		return
 	}
+	if s.outsideWindow(ts) {
+		return
+	}
 	s.Uses[cat][key]++
 	if ts.After(s.Last[cat][key]) {
 		s.Last[cat][key] = ts
@@ -338,7 +349,7 @@ func (s *Stats) recordError(cat scan.Category, key string, ts time.Time) {
 		return
 	}
 	key = scan.SafeText(key)
-	if s.beforeWindow(ts) {
+	if s.outsideWindow(ts) {
 		return
 	}
 	s.Errors[cat][key]++
@@ -512,8 +523,21 @@ func (s *Stats) CorpusSpanDays() int {
 	return int(s.NewestTranscript.Sub(s.OldestTranscript).Hours() / 24)
 }
 
+// Window is the span of time whose events count as use. End is the instant it
+// closes at, zero while it is still open. Days is its length, for reporting.
+type Window struct {
+	Start, End time.Time
+	Days       int
+}
+
+func (w Window) stats() *Stats {
+	st := NewStats(w.Days)
+	st.windowStart, st.windowEnd = w.Start, w.End
+	return st
+}
+
 func Parse(projectsDir string, cutoff time.Time, windowDays int) (*Stats, error) {
-	return ParseObserving(projectsDir, cutoff, windowDays, nil, nil)
+	return ParseObserving(projectsDir, Window{Start: cutoff, Days: windowDays}, nil, nil)
 }
 
 // TranscriptID identifies one transcript for the purpose of remembering that
@@ -534,8 +558,8 @@ func TranscriptID(path string, size, modUnix int64) string {
 // of the walk.
 //
 // Both callbacks may be nil, which is the plain Parse path.
-func ParseObserving(projectsDir string, cutoff time.Time, windowDays int, needs func(id string) bool, observe func(id string, one *Stats)) (*Stats, error) {
-	return parseTree(projectsDir, cutoff, windowDays, needs, observe, parseFile)
+func ParseObserving(projectsDir string, window Window, needs func(id string) bool, observe func(id string, one *Stats)) (*Stats, error) {
+	return parseTree(projectsDir, window, needs, observe, parseFile)
 }
 
 // transcriptRoot is one tree to walk. project names the bucket when the tree is
@@ -612,9 +636,8 @@ func transcriptInfo(path string, d fs.DirEntry) (fs.FileInfo, error, bool) {
 // returns its session id, or "" when the file holds no session of its own: a
 // subagent's transcript, an empty file, or lines this parser cannot recognise.
 // Each session counts once, however many files carry it.
-func parseTree(dir string, cutoff time.Time, windowDays int, needs func(id string) bool, observe func(id string, one *Stats), parseOne func(path, project string, st *Stats) string) (*Stats, error) {
-	st := NewStats(windowDays)
-	st.windowStart = cutoff
+func parseTree(dir string, window Window, needs func(id string) bool, observe func(id string, one *Stats), parseOne func(path, project string, st *Stats) string) (*Stats, error) {
+	st := window.stats()
 	sessions := map[string]bool{}
 	var walkErr error
 	for _, root := range transcriptRoots(dir) {
@@ -625,7 +648,7 @@ func parseTree(dir string, cutoff time.Time, windowDays int, needs func(id strin
 			st.UnreadableFiles++
 			continue
 		}
-		if err := walkTranscripts(root, st, sessions, cutoff, windowDays, needs, observe, parseOne); err != nil {
+		if err := walkTranscripts(root, st, sessions, window, needs, observe, parseOne); err != nil {
 			walkErr = err
 		}
 	}
@@ -633,7 +656,7 @@ func parseTree(dir string, cutoff time.Time, windowDays int, needs func(id strin
 	return st, walkErr
 }
 
-func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, cutoff time.Time, windowDays int, needs func(id string) bool, observe func(id string, one *Stats), parseOne func(path, project string, st *Stats) string) error {
+func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, window Window, needs func(id string) bool, observe func(id string, one *Stats), parseOne func(path, project string, st *Stats) string) error {
 	projectOf := func(path string) string {
 		if root.project != "" {
 			return root.project
@@ -669,7 +692,7 @@ func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, c
 		// evidence actually reaches.
 		st.observeTranscript(info.ModTime())
 		id := TranscriptID(path, info.Size(), info.ModTime().Unix())
-		job := &parseJob{path: path, project: projectOf(path), id: id, past: info.ModTime().Before(cutoff)}
+		job := &parseJob{path: path, project: projectOf(path), id: id, past: info.ModTime().Before(window.Start)}
 		if job.past {
 			st.SkippedByCutoff++
 			// Nothing in it counts for the window, but it is history, and the
@@ -687,8 +710,7 @@ func walkTranscripts(root transcriptRoot, st *Stats, sessions map[string]bool, c
 		return nil
 	})
 	parseInOrder(jobs, func(job *parseJob) {
-		job.stats = NewStats(windowDays)
-		job.stats.windowStart = cutoff
+		job.stats = window.stats()
 		job.session = parseOne(job.path, job.project, job.stats)
 	}, func(job *parseJob) {
 		if job.observed {
@@ -830,7 +852,7 @@ func parseFile(path, project string, st *Stats) string {
 	// recSkill records a successful skill firing and its project bucket.
 	recSkill := func(key string, ts time.Time) {
 		st.record(scan.CatSkill, key, ts)
-		if !st.beforeWindow(ts) {
+		if !st.outsideWindow(ts) {
 			st.recordSkillProject(key, project)
 		}
 	}
@@ -888,7 +910,7 @@ func parseFile(path, project string, st *Stats) string {
 		if (e.Type == "user" || e.Type == "assistant") && !e.IsSidechain && !subagent {
 			// The file's date says the file was touched, not that the session
 			// happened then: it is in the window when one of its turns is.
-			inWindow = inWindow || !st.beforeWindow(ts)
+			inWindow = inWindow || !st.outsideWindow(ts)
 			if sessionID == "" {
 				sessionID = e.SessionID
 				if sessionID == "" {
@@ -933,13 +955,13 @@ func parseFile(path, project string, st *Stats) string {
 			seenMessage[msg.ID] = true
 		}
 		var u usageBlock
-		if first && e.Type == "assistant" && msg.Model != "" && !st.beforeWindow(ts) {
+		if first && e.Type == "assistant" && msg.Model != "" && !st.outsideWindow(ts) {
 			if st.ModelUse == nil {
 				st.ModelUse = map[string]int{}
 			}
 			st.ModelUse[msg.Model]++
 		}
-		if first && !st.beforeWindow(ts) && string(msg.Usage) != "null" && decodeLenient(msg.Usage, &u) {
+		if first && !st.outsideWindow(ts) && string(msg.Usage) != "null" && decodeLenient(msg.Usage, &u) {
 			st.Measured.Add(u)
 		}
 
@@ -1113,7 +1135,7 @@ func recordInjectedMCP(a *attachment, tools map[string]map[string]bool, instr ma
 func recordBlocks(st *Stats, blocks []contentBlock, ts time.Time, project string, pending map[string]pendingSkill, mcpPending map[string]pendingMCP, used map[string]bool) {
 	rec := func(key string, t time.Time) {
 		st.record(scan.CatSkill, key, t)
-		if !st.beforeWindow(t) {
+		if !st.outsideWindow(t) {
 			st.recordSkillProject(key, project)
 		}
 	}

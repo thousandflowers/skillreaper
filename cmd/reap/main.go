@@ -110,6 +110,8 @@ Flags:
 
 type options struct {
 	days           int
+	since, until   string    // as typed; resolveWindow reads them
+	from, to       time.Time // the bounds they name, zero when not given
 	minSessions    int
 	graceDays      int
 	minTokens      int
@@ -184,6 +186,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.BoolVar(&showVersion, "version", false, "print version")
 	fs.BoolVar(&showVersion, "v", false, "print version")
 	fs.IntVar(&opts.days, "days", 30, "evidence window in days")
+	fs.StringVar(&opts.since, "since", "", "start of the evidence window, a date (2026-06-01) or an RFC 3339 time, in place of --days")
+	fs.StringVar(&opts.until, "until", "", "end of the evidence window, that day included; only for commands that report. Without --since, the 30 days up to it")
 	fs.IntVar(&opts.minSessions, "min-sessions", 10, "sessions required before REAP verdicts (fewer, in proportion, for an item that has existed for only part of the window)")
 	fs.IntVar(&opts.graceDays, "grace-days", 14, "items installed this recently → REVIEW(grace)")
 	fs.IntVar(&opts.minTokens, "min-tokens", 3, "items below this token weight → KEEP(tiny)")
@@ -291,6 +295,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if cmd == "help" {
 		printUsage(stdout)
 		return 0
+	}
+	if err := resolveWindow(fs, &opts); err != nil {
+		fmt.Fprintf(stderr, "error: %v\n", err)
+		return 2
 	}
 
 	if err := fillDefaults(&opts, stderr); err != nil {
@@ -799,7 +807,7 @@ func gather(opts options) (*report.Report, error) {
 
 	items = dedupeByPath(items)
 
-	cutoff := clock.Now().AddDate(0, 0, -opts.days)
+	cutoff, window := evidenceWindow(opts)
 
 	var st *usage.Stats
 	// The durable evidence record, loaded before any parsing so transcripts
@@ -888,7 +896,10 @@ func gather(opts options) (*report.Report, error) {
 					folded(digest, scoped(id), pid, one)
 					digestDirty = true
 				}
-				if parsed, err := usage.ParseCodex(td, parseCutoff(cutoff), opts.days, needs, observe); err == nil {
+				if opts.namedWindow() {
+					needs, observe = nil, nil // the record of past uses is kept by ordinary runs
+				}
+				if parsed, err := usage.ParseCodex(td, window, needs, observe); err == nil {
 					mergeParsed(parsed)
 				}
 			}
@@ -904,7 +915,7 @@ func gather(opts options) (*report.Report, error) {
 			// append-only and a new session is a new file, so any change to
 			// the evidence changes it. Anything unexpected is a miss.
 			fp := ""
-			if !opts.noCache {
+			if !opts.noCache && !opts.namedWindow() {
 				fp = usage.Fingerprint(p.TranscriptDirs, opts.days)
 				if cached, ok := usage.LoadCache(opts.claudeDir, fp); ok && digestThere {
 					mergeParsed(cached)
@@ -921,7 +932,10 @@ func gather(opts options) (*report.Report, error) {
 				observe := func(id string, one *usage.Stats) {
 					digestDirty = folded(digest, id, pid, one) || digestDirty
 				}
-				parsed, err := usage.ParseObserving(td, parseCutoff(cutoff), opts.days, needs, observe)
+				if opts.namedWindow() {
+					needs, observe = nil, nil // the record of past uses is kept by ordinary runs
+				}
+				parsed, err := usage.ParseObserving(td, window, needs, observe)
 				if err != nil {
 					// A directory that failed to parse means the cache would
 					// describe less than the corpus does. Do not store it.
@@ -942,7 +956,7 @@ func gather(opts options) (*report.Report, error) {
 			}
 		case "sqlite":
 			if p.TranscriptDB != "" {
-				parsed, err := usage.ParseSQLite(p.TranscriptDB, parseCutoff(cutoff), opts.days)
+				parsed, err := usage.ParseSQLite(p.TranscriptDB, window)
 				sqliteErr = err
 				if parsed != nil {
 					mergeParsed(parsed)
@@ -966,7 +980,7 @@ func gather(opts options) (*report.Report, error) {
 		// Not when it was already said that part of it could not be read:
 		// "no session transcripts were found" is then false.
 		if !parsedAny && !evidenceBlind[pid] {
-			reason := fmt.Sprintf("no session transcripts were found in the last %d %s", opts.days, report.Plural(opts.days, "day"))
+			reason := "no session transcripts were found in " + windowWords(opts)
 			switch {
 			case !p.HasTranscripts:
 				reason = "it exposes no session transcripts at all, so nothing can be observed about its items"
@@ -993,7 +1007,9 @@ func gather(opts options) (*report.Report, error) {
 	if st == nil {
 		st = usage.NewStats(opts.days)
 	}
-	if w, ok := retentionWarning(opts, claudeCorpus); ok {
+	if w, ok := corpusWarning(opts, claudeCorpus); ok {
+		warns = append(warns, w)
+	} else if w, ok := retentionWarning(opts, claudeCorpus); ok && !opts.namedWindow() {
 		warns = append(warns, w)
 	}
 	if at, isPinned := clock.Pinned(); isPinned {
@@ -1106,6 +1122,8 @@ func gather(opts options) (*report.Report, error) {
 		Model:              opts.model,
 		PricePerMTok:       price,
 		Cutoff:             cutoff,
+		Since:              boundOrNil(opts.from),
+		Until:              boundOrNil(opts.to),
 		WindowDays:         opts.days,
 		KeepSet:            keepSet,
 		EvidenceBlind:      evidenceBlind,
@@ -2098,7 +2116,8 @@ func cmdWhy(opts options, args []string, stdout, stderr io.Writer) int {
 			Muted:         muted[row.Path],
 			ClaudeMDRef:   named,
 			ClaudeMDPlain: isSkill && !named && report.MentionedInClaudeMD(claudeLines, row.Item),
-			Now:           clock.Now(),
+			PastWindow:    !opts.to.IsZero(),
+			Now:           windowEnd(opts),
 		})
 	}
 	// One name on several platforms is several items with one answer each, and

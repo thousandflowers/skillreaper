@@ -27,6 +27,9 @@ type Opts struct {
 	Model        string // model ID for tokenizer-specific estimates; empty → default ratio
 	PricePerMTok float64
 	Cutoff       time.Time // start of the evidence window
+	// Since and Until are the bounds the user named, nil when the window is the
+	// last WindowDays days.
+	Since, Until *time.Time
 	WindowDays   int
 	KeepSet      map[string]bool // items manually marked as keep
 	// EvidenceBlind holds platform IDs whose session transcripts could not
@@ -172,7 +175,11 @@ type Report struct {
 	MuteLostCount int
 	GeneratedAt   time.Time
 	WindowDays    int
-	Sessions      int
+	// Since and Until are the bounds given by --since and --until. Until is the
+	// instant the window closes at, so the day after a date given alone.
+	Since    *time.Time `json:",omitempty"`
+	Until    *time.Time `json:",omitempty"`
+	Sessions int
 	// Measured is the provider's own token accounting for the window, read
 	// from the transcripts rather than estimated from character counts. It
 	// covers whole requests, so it can never be attributed to one item — it is
@@ -237,6 +244,8 @@ func Build(items []scan.Item, st *usage.Stats, warns []scan.Warning, opts Opts) 
 		PricePerToken:   opts.PricePerMTok / 1e6,
 		PriceBasis:      opts.PriceBasis,
 		WindowDays:      st.WindowDays,
+		Since:           opts.Since,
+		Until:           opts.Until,
 		Sessions:        st.Sessions,
 		Measured:        st.Measured,
 		MalformedLines:  st.MalformedLines,

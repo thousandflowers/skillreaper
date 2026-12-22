@@ -121,7 +121,8 @@ func TestTheReportSaysWhichWindowItRead(t *testing.T) {
 	if _, out := reapRun("--since", from); !strings.Contains(out, "since "+from) {
 		t.Errorf("an open window is not named:\n%s", out)
 	}
-	if _, out := reapRun("--since", date(daysAgo(90))); !strings.Contains(out, "oldest transcript on disk is from "+date(daysAgo(20))) {
+	// The warning is wrapped, and where depends on how long the home's path is.
+	if _, out := reapRun("--since", date(daysAgo(90))); !strings.Contains(strings.Join(strings.Fields(out), " "), "oldest transcript on disk is from "+date(daysAgo(20))) {
 		t.Errorf("a window older than the transcripts is not said:\n%s", out)
 	}
 }

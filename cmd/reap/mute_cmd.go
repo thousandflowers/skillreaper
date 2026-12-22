@@ -123,8 +123,21 @@ func cmdMute(opts options, args []string, stdin io.Reader, stdout, stderr io.Wri
 	if !machine {
 		if !named {
 			fmt.Fprintf(stdout, "\n%d %s eligible to mute (strips the injected description; reversible):\n", len(candidates), report.Plural(len(candidates), "item"))
+			// The mutes an update undid stand apart: they are the user's own
+			// choice coming back, not a new proposal.
+			var lost []report.Row
 			for _, row := range candidates {
+				if row.MuteLost {
+					lost = append(lost, row)
+					continue
+				}
 				fmt.Fprintf(stdout, "  %-6s  %-40s  ~%d tok/session\n", row.Category, row.Name, report.MuteSaving(row))
+			}
+			if len(lost) > 0 {
+				fmt.Fprintf(stdout, "  re-mute after plugin update (muted before; an update brought the %s back):\n", report.Plural(len(lost), "description"))
+				for _, row := range lost {
+					fmt.Fprintf(stdout, "  %-6s  %-40s  ~%d tok/session\n", row.Category, row.Name, report.MuteSaving(row))
+				}
 			}
 		}
 	}
@@ -268,7 +281,7 @@ func (o muteOutcome) printSummary(opts options, stdout, stderr io.Writer, r *rep
 		}
 		fmt.Fprintf(stdout, "Undo: reap unmute%s\n", pasteTail(opts, undo))
 		if report.IsPluginSource(row.Source) {
-			fmt.Fprintln(stdout, "A plugin update can bring the description back.")
+			fmt.Fprintln(stdout, "A plugin update can bring the description back: reap will say so, and reap mute --all re-applies it.")
 		}
 	} else {
 		fmt.Fprintf(stdout, "\nmuted %d %s · ~%s tok/session reclaimed\n", len(o.muted), report.Plural(len(o.muted), "item"), report.HumanCount(o.tokens))

@@ -76,8 +76,13 @@ func listMuted(claudeDir string, stdout, stderr io.Writer) int {
 		if copies[e.Name] > 1 {
 			line += "  " + shown(e.Path)
 		}
-		if mute.Strippable(e.Path) {
+		switch {
+		case mute.Strippable(e.Path):
 			line += "  (mute lost: its description came back)"
+		case mute.Vanished(claudeDir, e):
+			// Its file is gone: an update moved it to a new version folder,
+			// where the description is back. reap mute --all mutes that copy.
+			line += "  (lost after a plugin update: reap mute --all re-applies it)"
 		}
 		fmt.Fprintf(stdout, "  %s\n", line)
 	}

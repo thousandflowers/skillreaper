@@ -190,6 +190,8 @@ func summaryFor(row Row) string {
 		return "manually protected via the keep-list"
 	case ReasonClaudeMDRef:
 		return "referenced in CLAUDE.md — protected from pruning"
+	case ReasonMuteLost:
+		return "you muted it, and a plugin update or an edit brought its description back: reap mute --all mutes it again"
 	case ReasonMuted:
 		return "you muted it, so it cannot fire on its own and its uses prove nothing"
 	case ReasonHookLoaded:

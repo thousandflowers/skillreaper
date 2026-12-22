@@ -43,11 +43,15 @@ func TestItemsAreDatedByWhenReapFirstFoundThem(t *testing.T) {
 	if !back[0].InstalledAt.Equal(later.AddDate(0, 0, 1)) {
 		t.Errorf("a skill that came back: %v", back[0].InstalledAt)
 	}
-	// muted: dated by the last look that found it muted
+	// muted: the record is dated by the last look that found it muted, for its
+	// grace days once unmuted; the row keeps the date it was installed
 	muted := stack()
 	stampFirstSeen(d, muted, map[string]bool{"/s/kept/SKILL.md": true}, later.AddDate(0, 0, 9))
-	if !muted[0].InstalledAt.Equal(later.AddDate(0, 0, 9)) {
-		t.Errorf("a muted skill: %v", muted[0].InstalledAt)
+	if got := d.FirstSeen[seenKey(muted[0])]; !got.Equal(later.AddDate(0, 0, 9)) {
+		t.Errorf("a muted skill's record: %v", got)
+	}
+	if !muted[0].InstalledAt.Equal(old) {
+		t.Errorf("a muted skill's row: %v, want %v", muted[0].InstalledAt, old)
 	}
 	// a look at another tool's stack forgets nothing of this one
 	stampFirstSeen(d, []scan.Item{{Category: scan.CatSkill, Name: "x", Platform: "codex", Source: "personal"}}, nil, later)

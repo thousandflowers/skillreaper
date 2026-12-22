@@ -6,7 +6,7 @@
 # wholesale, so running the target twice leaves README.md byte-identical.
 #
 #   make readme-numbers
-#   make readme-numbers && git diff --exit-code README.md   # must be clean
+#   make readme-numbers && git diff --exit-code README.md docs/reference.md   # must be clean
 #
 # Only the fenced blocks are generated. The prose figures under "Two costs of
 # context bloat" are measured on the maintainer's own stack and cannot be
@@ -37,17 +37,18 @@ readme-numbers:
 		END { while (n > 0 && buf[n] ~ /^[[:space:]]*$$/) n--; \
 		      for (i = 1; i <= n; i++) print buf[i] }'; }; \
 	replace() { \
+		doc="$${3:-README.md}"; \
 		test -s "$$2" || { echo "reap produced no output for $$1" >&2; exit 1; }; \
-		grep -q "^<!-- readme-$$1:start -->$$" README.md || \
-			{ echo "README.md has no readme-$$1 markers — nothing to replace" >&2; exit 1; }; \
+		grep -q "^<!-- readme-$$1:start -->$$" "$$doc" || \
+			{ echo "$$doc has no readme-$$1 markers — nothing to replace" >&2; exit 1; }; \
 		awk -v f="$$2" -v m="$$1" ' \
 			$$0 == "<!-- readme-" m ":start -->" { \
 				print; print "```"; \
 				while ((getline l < f) > 0) print l; \
 				print "```"; inside = 1; next } \
 			$$0 == "<!-- readme-" m ":end -->" { inside = 0 } \
-			!inside { print }' README.md > "$$dir/README.md"; \
-		cat "$$dir/README.md" > README.md; \
+			!inside { print }' "$$doc" > "$$dir/out.md"; \
+		cat "$$dir/out.md" > "$$doc"; \
 	}; \
 	{ cat docs/wordmark.txt; echo '$(SAMPLE_NOTE)'; echo; reap -agent | trim; } > "$$dir/numbers.txt"; \
 	reap gap | trim > "$$dir/gap.txt"; \
@@ -55,11 +56,11 @@ readme-numbers:
 	reap why import-timesheet | trim > "$$dir/why.txt"; \
 	reap share | trim > "$$dir/share.txt"; \
 	replace numbers "$$dir/numbers.txt"; \
-	replace gap "$$dir/gap.txt"; \
-	replace utilization "$$dir/utilization.txt"; \
+	replace gap "$$dir/gap.txt" docs/reference.md; \
+	replace utilization "$$dir/utilization.txt" docs/reference.md; \
 	replace why "$$dir/why.txt"; \
-	replace share "$$dir/share.txt"; \
-	echo "README.md: measured blocks regenerated"
+	replace share "$$dir/share.txt" docs/reference.md; \
+	echo "README.md, docs/reference.md: measured blocks regenerated"
 
 # MAINTAINER ONLY — do not run this unless the README's "measured on my own
 # setup" figures are supposed to become *your* figures.
@@ -75,10 +76,12 @@ readme-numbers:
 #
 # CAPTURE replays a stored run instead of measuring again:
 #
-#   make readme-mine CAPTURE=docs/measurements/2026-08-23.json
+#   make readme-mine CAPTURE=path/to/2026-08-23.json
 #
-# That is how the published figures stay the ones docs/measurements holds and the
-# portfolio quotes. Re-measuring moves them, and a page that cites a run nobody
+# The full JSON payloads are not committed (they name every item and server
+# command on a machine); keep the capture locally. Its counts are in
+# docs/measurements/2026-08-23-summary.md. That is how the published figures
+# stay the ones docs/measurements holds and the portfolio quotes. Re-measuring moves them, and a page that cites a run nobody
 # can reproduce is the failure this whole target exists to avoid.
 #
 #   make readme-mine

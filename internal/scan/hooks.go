@@ -49,7 +49,7 @@ func ScanHooks(dir, platformID string) ([]Item, []Warning) {
 						Platform:    platformID,
 						Source:      base,
 						Path:        path,
-						Description: RedactSecrets(h.Command),
+						Description: RedactShown(h.Command),
 						Removable:   false,
 					})
 					n++

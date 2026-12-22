@@ -16,7 +16,7 @@ type mcpServerConfig struct {
 	URL     string          `json:"url"`
 }
 
-// display is the command line or URL with any credentials masked.
+// display is the command line or URL as it is shown: see shownWords.
 func (c mcpServerConfig) display() string {
 	var argv []string
 	var one string
@@ -24,18 +24,12 @@ func (c mcpServerConfig) display() string {
 	case json.Unmarshal(c.Command, &one) == nil && one != "":
 		argv = []string{one}
 	case json.Unmarshal(c.Command, &argv) == nil && len(argv) > 0:
+	case c.URL == "":
+		return ""
 	default:
-		return RedactSecrets(c.URL)
+		return shownURL(c.URL)
 	}
-	words := append(argv, c.Args...)
-	for i := 1; i < len(words); i++ {
-		// One argument is one word of the line, or a secret with a space in it
-		// would be masked up to that space only.
-		if strings.ContainsAny(words[i], " \t\n'\"") {
-			words[i] = ShellArg(words[i])
-		}
-	}
-	return RedactSecrets(strings.TrimSpace(strings.Join(words, " ")))
+	return shownWords(append(argv, c.Args...))
 }
 
 // ScanMCP inventories MCP servers from the platform config file (user
@@ -187,7 +181,7 @@ func appendTOMLMCP(items []Item, warns []Warning, b []byte, configPath, platform
 			Platform:    platformID,
 			Source:      "user-config",
 			Path:        configPath,
-			Description: RedactSecrets(desc),
+			Description: shownCommand(desc),
 			Removable:   false,
 		})
 	}
@@ -230,7 +224,7 @@ func appendYAMLMCP(items []Item, b []byte, configPath, platformID string) []Item
 			continue
 		}
 		if cur != nil && (key == "command" || key == "url") && val != "" {
-			cur.Description = RedactSecrets(val)
+			cur.Description = shownCommand(val)
 		}
 	}
 	return items

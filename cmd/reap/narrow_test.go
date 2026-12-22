@@ -31,7 +31,7 @@ func TestSessionProjectsTellsAClosedProjectFromOneThatIsGone(t *testing.T) {
 	st := usage.NewStats(30)
 	st.ProjectDirs = map[string]bool{open: true, behind: true, self: true, filepath.Join(root, "gone"): true}
 
-	dirs, closed := sessionProjects(st)
+	dirs, closed := sessionProjects(st, nil)
 	if len(dirs) != 1 || dirs[0] != open {
 		t.Errorf("projects to read: %v", dirs)
 	}

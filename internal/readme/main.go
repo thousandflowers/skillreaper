@@ -114,7 +114,7 @@ weakest number here: <code>%s × %d × $%.2f ÷ 1e6</code> - input tokens only, 
 <code>claude-sonnet-4-6</code>'s $%.2f/MTok default, with tokens estimated as
 <code>ceil(chars / 3.7)</code> and the monthly session count extrapolated from a
 %d-day window. Change the model, the price, or how much you work and it moves;
-the item and token counts do not. See <a href="#limitations-transparency">Limitations</a>.</sub></p>
+the item and token counts do not. See <a href="https://github.com/thousandflowers/skillreaper/blob/main/docs/reference.md#limitations">Limitations</a>.</sub></p>
 
 <p align="center"><em>Measured on my own setup - %d sessions over %d days, %s. Run <code>reap</code> to see yours.</em></p>`,
 			spaced(loaded), spaced(head.NeverFired), pctSpaced(head.NeverFired, loaded), spaced(dead),

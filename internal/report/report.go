@@ -166,10 +166,13 @@ type Report struct {
 	// were made on, for reap why to read the same ones.
 	MemoryLines []string `json:"-"`
 	// MutedCount is how many installed items the user has muted.
-	MutedCount  int
-	GeneratedAt time.Time
-	WindowDays  int
-	Sessions    int
+	MutedCount int
+	// MuteLostCount is how many of the user's mutes a plugin update or an edit
+	// undid: their rows are MUTE(mute-lost).
+	MuteLostCount int
+	GeneratedAt   time.Time
+	WindowDays    int
+	Sessions      int
 	// Measured is the provider's own token accounting for the window, read
 	// from the transcripts rather than estimated from character counts. It
 	// covers whole requests, so it can never be attributed to one item — it is
@@ -388,6 +391,13 @@ func Build(items []scan.Item, st *usage.Stats, warns []scan.Warning, opts Opts) 
 				row.Verdict = VerdictReview
 				row.Reason = ReasonNoEvidence
 				row.EvidenceNote = opts.BlindReason[it.Platform]
+			}
+			// The user muted it once and an update or an edit put the
+			// description back: that choice is proposed again, ahead of any
+			// grace days a fresh install would get. reap never re-mutes alone.
+			if row.MuteLost {
+				row.Verdict, row.Reason = VerdictMute, ReasonMuteLost
+				r.MuteLostCount++
 			}
 		default:
 			row.Verdict = VerdictInfo
@@ -666,8 +676,10 @@ func MuteEligible(row Row) bool {
 	// or no longer than the name that stays.
 	// Nor a skill that is a link into the folder other tools read too: the
 	// file a mute edits is theirs as well. By name it can be muted, and says so.
+	// A plugin's file is not one bulk mute edits, except where the user muted
+	// it before and an update undid it: that is the user's own choice, back.
 	return row.Path != "" && MuteSaving(row) > 0 && row.LinkTarget == "" &&
-		row.Removable && !row.ManualOnly &&
+		(row.Removable || row.MuteLost) && !row.ManualOnly &&
 		(row.Category == scan.CatSkill || row.Category == scan.CatAgent) &&
 		(row.Verdict == VerdictReap || row.Verdict == VerdictMute)
 }

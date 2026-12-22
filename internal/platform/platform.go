@@ -54,6 +54,10 @@ type Info struct {
 	ReadsClaudeSkills bool
 	// TranscriptDBTried is where a sqlite history was looked for, for the warning.
 	TranscriptDBTried string
+	// InstallDirs are where the tool unpacks the plugins or extensions it
+	// installs: "~/..." or relative to ConfigDir. A session whose cwd is in
+	// one is in someone else's files, and the CLAUDE.md there is not the user's.
+	InstallDirs []string
 
 	// Derived from detection; empty when not installed.
 	ConfigDirAbs  string // resolved absolute config directory
@@ -98,6 +102,7 @@ func All() []Info {
 			HasProse:       true,
 			HasTranscripts: true,
 			TranscriptType: "jsonl",
+			InstallDirs:    []string{"plugins"},
 
 			ReadsProjectCLAUDE: true,
 		},
@@ -114,16 +119,20 @@ func All() []Info {
 			HasProse:       true,
 			HasTranscripts: true,
 			TranscriptType: "sqlite",
+			InstallDirs:    []string{"plugins", "~/.cache/opencode"},
 			// Its Claude Code compatibility: CLAUDE.md, the same as ProseDirs below,
 			// and the skills folder.
 			ReadsProjectCLAUDE: true,
 			ReadsClaudeSkills:  true,
 		},
 		{
-			ID:             Cursor,
-			Name:           "Cursor",
-			ConfigDir:      "~/.cursor",
-			ConfigFile:     "~/.cursor/mcp.json",
+			ID:         Cursor,
+			Name:       "Cursor",
+			ConfigDir:  "~/.cursor",
+			ConfigFile: "~/.cursor/mcp.json",
+			// Not verified in Cursor's own docs (checked 2026-11-18): only community
+			// sources name ~/.cursor/extensions as where extensions are unpacked.
+			InstallDirs:    []string{"extensions"},
 			HasSkills:      true,
 			HasAgents:      true,
 			HasMCP:         true,
@@ -145,6 +154,7 @@ func All() []Info {
 			HasProse:       true,
 			HasTranscripts: true,
 			TranscriptType: "codex-jsonl",
+			InstallDirs:    []string{".tmp/plugins"},
 		},
 		{
 			ID:             OpenClaw,
@@ -182,6 +192,9 @@ func All() []Info {
 			// tidier and silently produce false REAP verdicts instead.
 			HasTranscripts: true,
 			TranscriptType: "gemini-json",
+			// ~/.gemini/extensions: the CLI copies each installed extension there
+			// (geminicli.com/docs/extensions/reference, checked 2026-11-18).
+			InstallDirs: []string{"extensions"},
 		},
 		{
 			ID:             Hermes,
@@ -198,9 +211,31 @@ func All() []Info {
 			// The history is in ~/.hermes/state.db, which no parser reads yet;
 			// ~/.hermes/sessions only holds request dumps.
 			TranscriptType: "hermes-sqlite",
+			InstallDirs:    []string{"desktop-plugins"},
 			NestedSkills:   true,
 		},
 	}
+}
+
+// InstallRoots is every platform's InstallDirs as absolute paths, Claude
+// Code's under claudeDir when one is given (the -claude-dir flag), whether
+// the tool is installed or not: a folder that is not there holds no session.
+func InstallRoots(claudeDir string) []string {
+	var roots []string
+	for _, p := range All() {
+		base := expandHome(p.ConfigDir)
+		if p.ID == ClaudeCode && claudeDir != "" {
+			base = claudeDir
+		}
+		for _, dir := range p.InstallDirs {
+			if strings.HasPrefix(dir, "~") {
+				roots = append(roots, expandHome(dir))
+			} else {
+				roots = append(roots, filepath.Join(base, dir))
+			}
+		}
+	}
+	return roots
 }
 
 func expandHome(path string) string {

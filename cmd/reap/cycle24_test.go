@@ -70,7 +70,7 @@ func TestTheNudgeComparesOnlyWithACheckThatWasMade(t *testing.T) {
 		{5, 3, spoke, "skillreaper: 3 items to mute, more than at the last check. Run `reap` to review."},
 		{7, 3, spoke, "skillreaper: 7 unused items to prune and 3 items to mute, more than at the last check. Run `reap` to review."},
 	} {
-		if got := nudgeText(c.dead, c.mute, c.was); got != c.want {
+		if got := nudgeText(c.dead, c.mute, 0, c.was); got != c.want {
 			t.Errorf("nudgeText(%d, %d) = %q, want %q", c.dead, c.mute, got, c.want)
 		}
 	}

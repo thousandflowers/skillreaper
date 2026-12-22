@@ -423,6 +423,7 @@ var why = map[string]string{
 	"skill-agent":    "A skill runs in this agent.",
 	"used-elsewhere": "Another tool used it from this folder.",
 	"muted":          "You muted it, so its uses prove nothing.",
+	"mute-lost":      "You muted it, and an update brought its description back.",
 	"pruned":         "In quarantine: u brings it back.",
 }
 

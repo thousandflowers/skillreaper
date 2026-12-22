@@ -37,6 +37,7 @@ type Headline struct {
 	RemovableTokens int
 	PluginTokens    int
 	Muted           int
+	MuteLost        int // mutes a plugin update or an edit undid
 	ByHandTokens    int // unused items outside plugins that reap cannot edit
 	mutedIdle       int // the muted that never fired: the ones among NeverFired
 	// removableUnmeasured counts what reap prune takes whose weight is unknown.
@@ -45,7 +46,7 @@ type Headline struct {
 
 // NewHeadline derives the opening figures from a finished report.
 func NewHeadline(r *Report) Headline {
-	h := Headline{Reaped: r.DeadCount, Muted: r.MutedCount}
+	h := Headline{Reaped: r.DeadCount, Muted: r.MutedCount, MuteLost: r.MuteLostCount}
 	for _, row := range r.Rows {
 		if row.Reason == ReasonMuted && row.Uses == 0 {
 			h.mutedIdle++ // muted and never fired: the ones that are among the never-fired
@@ -117,6 +118,15 @@ func (h Headline) Split() string {
 		parts = append(parts, fmt.Sprintf("~%s to remove by hand", HumanNum(h.ByHandTokens)))
 	}
 	return strings.Join(parts, ", ")
+}
+
+// MuteLostLine names the mutes an update undid, and the command that puts
+// them back. reap never does that by itself.
+func (h Headline) MuteLostLine() string {
+	if h.MuteLost == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%d %s undone by a plugin update · reap mute --all re-applies %s", h.MuteLost, Plural(h.MuteLost, "mute"), Pronoun(h.MuteLost))
 }
 
 // MutedLine counts the muted skills, which the tables no longer show.

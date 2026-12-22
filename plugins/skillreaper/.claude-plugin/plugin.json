@@ -2,7 +2,7 @@
   "name": "skillreaper",
   "displayName": "skillreaper",
   "description": "Measures what share of your agent's skills, MCP servers and subagents is ever actually invoked, using evidence from your own session transcripts, and prunes the dead ones reversibly. Hooks and always-loaded prose are listed, not judged.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "author": {
     "name": "thousandflowers",
     "url": "https://github.com/thousandflowers"

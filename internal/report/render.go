@@ -311,6 +311,9 @@ func headlineNotes(r *Report) []string {
 	if m := NewHeadline(r).MutedLine(); m != "" {
 		out = append(out, m)
 	}
+	if m := NewHeadline(r).MuteLostLine(); m != "" {
+		out = append(out, m)
+	}
 	if r.MonthlyBasisDays > 0 && r.MonthlyBasisDays < r.WindowDays && r.Sessions > 0 {
 		out = append(out, "monthly figures are extrapolated from "+nOf(r.MonthlyBasisDays, "day")+" of history")
 	}
@@ -888,6 +891,14 @@ func Plural(n int, word string) string {
 		return word
 	}
 	return word + "s"
+}
+
+// Pronoun is "it" for one thing and "them" for any other count.
+func Pronoun(n int) string {
+	if n == 1 {
+		return "it"
+	}
+	return "them"
 }
 
 // humanBig formats a large count compactly: 3738237538 -> "3.7B". The measured

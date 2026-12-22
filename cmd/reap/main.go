@@ -1033,7 +1033,7 @@ func gather(opts options) (*report.Report, error) {
 	home, _ := os.UserHomeDir()
 	// The projects sessions ran in have memory files, agents and hooks of
 	// their own: read from wherever reap is run, or a verdict depends on it.
-	projects, closed := sessionProjects(st)
+	projects, closed := sessionProjects(st, platform.InstallRoots(opts.claudeDir))
 	claudeMD, unreadMD := scan.LoadClaudeMDChecked(cwd, home, opts.claudeDir, projects...)
 	unreadMD = append(unreadMD, closed...) // a closed project's memory files are unread ones
 	warns = append(warns, unreadMD...)
@@ -1142,8 +1142,15 @@ func mutedSet(claudeDir string, items []scan.Item) (muted, lost map[string]bool)
 		return nil, nil
 	}
 	recorded := make(map[string]bool, len(entries))
+	// A plugin update moves a muted file to a new version folder and drops the
+	// old one: the entry's file is gone, and the same skill is at a path with
+	// the same key once the version is taken out.
+	movedByUpdate := map[string]bool{}
 	for _, e := range entries {
 		recorded[e.Path] = true
+		if key, ok := mute.VersionlessKey(e.Path); ok && mute.Vanished(claudeDir, e) {
+			movedByUpdate[key] = true
+		}
 	}
 	muted, lost = map[string]bool{}, map[string]bool{}
 	for _, it := range items {
@@ -1151,7 +1158,14 @@ func mutedSet(claudeDir string, items []scan.Item) (muted, lost map[string]bool)
 			continue
 		}
 		p, err := filepath.EvalSymlinks(it.Path)
-		if err != nil || !recorded[p] {
+		if err != nil {
+			continue
+		}
+		if key, ok := mute.VersionlessKey(p); !recorded[p] && ok && movedByUpdate[key] && mute.Strippable(p) {
+			lost[it.Path] = true
+			continue
+		}
+		if !recorded[p] {
 			continue
 		}
 		if mute.Strippable(p) {
@@ -1877,8 +1891,8 @@ func cmdUninstallHook(opts options, stdout, stderr io.Writer) int {
 }
 
 // nudgeText says what the nudge counts: unused items to prune, items to mute,
-// or both, whichever is there.
-func nudgeText(dead, mute int, was hook.NudgeState) string {
+// or both, whichever is there, and the mutes a plugin update undid among them.
+func nudgeText(dead, mute, lost int, was hook.NudgeState) string {
 	// The first time there is no last check to be more than; later, only what
 	// rose is named: a count that stood still is not "more".
 	first := was.LastNudgeAt.IsZero()
@@ -1893,7 +1907,11 @@ func nudgeText(dead, mute int, was hook.NudgeState) string {
 	if first {
 		than = ""
 	}
-	return "skillreaper: " + strings.Join(parts, " and ") + than + ". Run `reap` to review."
+	msg := "skillreaper: " + strings.Join(parts, " and ") + than + "."
+	if lost > 0 {
+		msg += fmt.Sprintf(" %d %s undone by a plugin update: `reap mute --all` re-applies %s.", lost, report.Plural(lost, "mute"), report.Pronoun(lost))
+	}
+	return msg + " Run `reap` to review."
 }
 
 // cmdNudge is the SessionStart hook entry point: a passive, at-most-weekly
@@ -1925,7 +1943,13 @@ func cmdNudge(opts options, stdout, stderr io.Writer) int {
 		// be written it would speak at the start of every session: quiet instead.
 		return 0
 	}
-	fmt.Fprintln(stderr, nudgeText(toPrune, toMute, was))
+	lost := 0
+	for _, row := range r.Rows {
+		if row.MuteLost && row.Verdict == report.VerdictMute && report.MuteEligible(row) {
+			lost++
+		}
+	}
+	fmt.Fprintln(stderr, nudgeText(toPrune, toMute, lost, was))
 	return 0
 }
 
